@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Database
+*.db
+*.sqlite3
+
+# Models (Optional: exclude if too large, keep if part of repo)
+# *.pkl
+
+# Logs
+*.log
+
+# Trae/VS Code
+.vscode/
+.trae/
+
+# OS
+.DS_Store
+Thumbs.db
