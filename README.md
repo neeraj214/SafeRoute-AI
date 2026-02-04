@@ -1,107 +1,136 @@
-# SafeRoute AI - Journey Tracking & Auto-Notification Agent
+# 🛡️ SafeRoute AI
+### Intelligent Journey Tracking & Auto-Notification Agent
 
-## 📌 Project Overview
-SafeRoute AI is an intelligent application designed to track a user's journey between two predefined locations (e.g., Home and College) and automatically notify family members upon arrival or departure. It uses **Geofencing**, **Finite State Machines**, and **AI/ML** to predict ETAs and detect anomalies.
+![Project Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)
+![Python](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Mobile-Android%20(Kotlin)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+
+**SafeRoute AI** is a privacy-first, offline-capable safety application designed to track a user's journey between predefined locations (e.g., Home ↔ College) and automatically notify family members upon arrival, departure, or anomaly detection.
+
+---
+
+## 🚧 Current Project Status
+
+| Component | Status | Description |
+|-----------|--------|-------------|
+| **Backend API** | ✅ Completed | FastAPI server with User, Journey, and Config endpoints is fully functional. |
+| **Database** | ✅ Completed | SQLite integration with SQLAlchemy ORM is ready. |
+| **AI Engine** | ⚠️ Prototype | Random Forest (ETA) and Isolation Forest (Anomaly) models are implemented but need real-world training data. |
+| **Mobile App** | 🔄 In Progress | Core logic (FSM, Location Service) is written in Kotlin, but the full Android Studio project is not yet created. |
+| **Notifications** | 🔄 Simulation | Notification logic exists but currently prints to console/logs (needs Firebase integration). |
+
+---
 
 ## 🏗 System Architecture
 
+The system follows a client-server architecture where the Android app handles local state and location tracking, while the backend processes data for AI predictions and notifications.
+
 ```mermaid
 graph TD
-    User[User (Android App)] -->|GPS Updates| API[FastAPI Backend]
+    User[User (Android App)] -->|GPS Updates (Background)| API[FastAPI Backend]
     API -->|Store Data| DB[(SQLite Database)]
     API -->|Predict ETA| ML[ML Engine (RandomForest)]
     API -->|Detect Anomaly| AD[Anomaly Detector (IsolationForest)]
-    API -->|Push Notification| FCM[Firebase Cloud Messaging]
-    FCM -->|Notify| Family[Family Member]
+    API -->|Trigger Alert| FCM[Firebase Cloud Messaging]
+    FCM -->|Push Notification| Family[Family Member]
     
-    subgraph "Android App"
-        GPS[GPS Service]
-        FSM[Journey State Machine]
-        UI[User Interface]
-    end
-    
-    subgraph "Backend AI Engine"
-        ML
-        AD
+    subgraph "Android Logic (Local)"
+        GPS[GPS Service] --> FSM[Finite State Machine]
+        FSM -->|State Change| API
     end
 ```
 
-## 🚀 Technology Stack
-- **Mobile:** Android (Kotlin), Location Services, Retrofit.
-- **Backend:** Python (FastAPI), SQLAlchemy, Pydantic.
-- **Database:** SQLite (Lightweight, File-based).
-- **AI/ML:** scikit-learn (RandomForest for ETA, IsolationForest for Anomalies), Pandas.
-- **Notifications:** Firebase Cloud Messaging (FCM).
+## 🚀 Key Features
+
+### 1. 📍 Smart Geofencing
+- Automatically detects when a user enters or leaves **Start (A)** or **End (B)** locations.
+- Uses a **Finite State Machine (FSM)** to manage journey states (`IDLE` → `TRAVELING` → `ARRIVED`) reliably, preventing false alerts from GPS jitter.
+
+### 2. 🧠 AI-Powered Insights
+- **ETA Prediction:** Uses a Random Forest Regressor to estimate arrival time based on distance, speed, and time of day.
+- **Anomaly Detection:** Uses Isolation Forest to flag unusual behavior (e.g., unexpected stops, route deviations, or high speeds).
+
+### 3. 🔋 Battery & Privacy Optimized
+- **Passive Tracking:** Intelligent GPS polling intervals based on movement state.
+- **Offline First:** Designed to cache location data when the network is unavailable.
+- **Free-Tier Friendly:** Built using open-source libraries (OpenStreetMap, scikit-learn) to avoid API costs.
+
+---
 
 ## 📂 Project Structure
+
 ```
-SafeRoute AI/
-├── backend/
+SafeRoute-AI/
+├── backend/                  # Python FastAPI Server
 │   ├── app/
-│   │   ├── main.py          # Entry point
-│   │   ├── models.py        # Database Models
-│   │   ├── schemas.py       # Pydantic Schemas
-│   │   ├── crud.py          # Database Operations
-│   │   ├── api.py           # API Endpoints
-│   │   └── ml/              # AI/ML Components
-│   │       ├── eta_model.py
-│   │       └── anomaly_detector.py
-│   └── requirements.txt
-├── android_logic_reference/ # Kotlin Reference Implementations
-│   ├── LocationService.kt
-│   ├── JourneyStateEngine.kt
-│   └── ApiService.kt
-└── README.md
+│   │   ├── main.py           # Application Entry Point
+│   │   ├── api.py            # REST API Endpoints
+│   │   ├── ml/               # Machine Learning Models (ETA, Anomaly)
+│   │   └── ...               # Models, Schemas, CRUD
+│   └── requirements.txt      # Backend Dependencies
+├── android_logic_reference/  # Kotlin Code Snippets for Android
+│   ├── JourneyStateEngine.kt # Core FSM Logic
+│   ├── LocationService.kt    # Background Service Logic
+│   └── ApiService.kt         # Retrofit API Interface
+├── test_client.py            # Simulation Script for Testing
+└── README.md                 # Project Documentation
 ```
 
-## ⚙️ Setup Instructions (Backend)
+---
 
-1. **Install Dependencies**
-   ```bash
-   cd backend
-   pip install -r requirements.txt
-   ```
+## 🛠️ Getting Started
 
-2. **Run Server**
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-   Server will start at `http://127.0.0.1:8000`.
+### Prerequisites
+- Python 3.9+
+- Android Studio (for mobile app development)
 
-3. **API Documentation**
-   Open `http://127.0.0.1:8000/docs` for interactive Swagger UI.
+### 1. Backend Setup
+1.  **Navigate to the project directory:**
+    ```bash
+    cd backend
+    ```
+2.  **Install dependencies:**
+    ```bash
+    pip install -r requirements.txt
+    ```
+3.  **Run the server:**
+    ```bash
+    uvicorn app.main:app --reload --port 8001
+    ```
+    *The API will be available at `http://127.0.0.1:8001`*
 
-## 🧠 AI/ML Logic
+### 2. Testing the Logic
+We have included a simulation script to test the entire backend flow without needing the Android app.
+```bash
+python test_client.py
+```
+This script simulates a user creating a profile, starting a journey, moving towards the destination, and triggering an arrival notification.
 
-### 1. ETA Prediction
-- **Model:** Random Forest Regressor.
-- **Features:** Distance remaining (km), Current Speed (km/h), Time of day (Hour).
-- **Training:** The system automatically trains a model on synthetic data if no model is found. As more users use it, real data can be used to retrain.
+### 3. API Documentation
+Once the server is running, visit **[http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs)** for the interactive Swagger UI.
 
-### 2. Anomaly Detection
-- **Model:** Isolation Forest.
-- **Logic:** Detects deviations in speed patterns or unexpected stops.
-- **Action:** If an anomaly is detected (e.g., speed > 120km/h or weird stops), the system flags it.
+---
 
-## 📱 Android Logic (Reference)
-The `android_logic_reference` folder contains the core logic for the Android app:
-- **JourneyStateEngine.kt:** Implements the Finite State Machine (IDLE -> TRAVELING -> ARRIVED).
-- **LocationService.kt:** Handles background GPS updates and battery optimization.
+## 🔮 Roadmap
 
-## 🛡 Privacy & Constraints
-- **Offline Capable:** The Android app can cache locations if the network is lost (logic to be implemented in app).
-- **Free-Only:** Uses OpenStreetMap/Geopy for distances (no Google Maps API cost) and Firebase (Free Tier).
+- [x] **Phase 1: Core Backend & Logic** (Done)
+  - API design, Database setup, Basic ML models, FSM Logic.
+- [ ] **Phase 2: Android App Implementation** (Next)
+  - Create Android Studio project.
+  - Integrate Map View (Google Maps or OSM).
+  - Implement Background Service with `JourneyStateEngine`.
+- [ ] **Phase 3: Integration**
+  - Connect App to Backend.
+  - Setup Firebase Cloud Messaging (FCM).
+- [ ] **Phase 4: Polish**
+  - UI/UX Improvements.
+  - Real-world testing & ML model retraining.
 
-## 🧪 Testing the System
+---
 
-A `test_client.py` script is included to simulate a full journey flow (User creation -> Start Journey -> Move -> Arrive).
+## 🤝 Contributing
+Contributions are welcome! Please fork the repository and submit a Pull Request.
 
-1. Ensure server is running:
-   ```bash
-   python -m uvicorn backend.app.main:app --reload
-   ```
-2. Run the test client:
-   ```bash
-   python test_client.py
-   ```
-   You should see the output showing journey updates and final "ARRIVED" status with a mock notification.
+## 📄 License
+This project is open-source and available under the **MIT License**.
